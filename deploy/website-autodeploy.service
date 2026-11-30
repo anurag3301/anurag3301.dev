@@ -1,0 +1,10 @@
+[Unit]
+Description=anurag3301.dev: deploy origin/master once its GitHub checks pass
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/anurag3301.dev
+ExecStart=/bin/bash %h/anurag3301.dev/deploy/autodeploy.sh
+TimeoutStartSec=15min

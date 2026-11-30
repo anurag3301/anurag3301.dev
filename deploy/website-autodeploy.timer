@@ -1,0 +1,9 @@
+[Unit]
+Description=anurag3301.dev: check for a new master to deploy every 2 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

@@ -74,7 +74,19 @@ mkdir -p ~/.local/share/anurag3301-learn && umask 077 && \
 Video streams hold a request open, so gunicorn runs threaded workers
 (`--worker-class gthread --workers 3 --threads 8`) in `webserver.service`.
 
-# Checks
-`.github/workflows/deploy.yml` runs on every push and pull request: compile all Python,
-`pytest` (tests/), and build both Zola sites with zola 0.22.1. The deploy job runs only
-on `master` and only after the checks pass. Locally: `pip install pytest && python -m pytest -q`.
+# Checks and deploy
+`.github/workflows/deploy.yml` ("Checks") runs on every push and pull request: compile
+all Python, check the shell scripts parse, `pytest` (tests/), and build both Zola sites
+with zola 0.22.1. Locally: `pip install pytest && python -m pytest -q`.
+
+Deploys are pull-based (GitHub's runners cannot reach this VPS over SSH): the systemd
+user timer `website-autodeploy.timer` runs `deploy/autodeploy.sh` every 2 minutes. When
+`origin/master` has moved and the `checks` job passed for exactly that commit, it runs
+`build.sh`. A commit whose checks or build fail is skipped until master moves again.
+
+```sh
+# install once on the VPS (user lingering must be on: sudo loginctl enable-linger $USER)
+cp deploy/website-autodeploy.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now website-autodeploy.timer
+journalctl --user -u website-autodeploy -f     # watch deploys
+```
