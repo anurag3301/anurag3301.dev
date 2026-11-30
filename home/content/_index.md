@@ -31,6 +31,9 @@ title = ""
         <th><a target=_blank href="/blog">
             {{nerdicon(color="white", class="nf-fa-newspaper_o")}} Blog</a>
         </th>
+        <th><a href="/learn/">
+            {{nerdicon(color="#66ff66", class="nf-fa-graduation_cap")}} Learn</a>
+        </th>
     </tr>
 </table>
 

@@ -1,14 +1,48 @@
-name: Deploy
+name: Checks and deploy
 
 on:
   push:
-    branches:
-      - master  # Adjust branch as needed
+    branches: ["**"]          # checks run on every branch
+  pull_request:
 
 jobs:
-  build:
+  checks:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"     # same as the VPS
+          cache: pip
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt pytest
+
+      - name: Compile every Python file
+        run: python -m compileall -q app.py og_image.py learn deploy tests
+
+      - name: Tests (/learn and routing)
+        run: python -m pytest -q
+
+      - name: Install Zola 0.22.1 (same as the VPS)
+        run: |
+          curl -sSL https://github.com/getzola/zola/releases/download/v0.22.1/zola-v0.22.1-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C /usr/local/bin zola
+          zola --version
+
+      - name: Build home site
+        working-directory: home
+        run: zola build
+
+      - name: Build blog
+        working-directory: blog
+        run: zola build
+
+  deploy:
+    needs: checks               # a red check never reaches the server
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
     steps:
       - name: Test SSH Port
         run: |

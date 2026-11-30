@@ -5,6 +5,7 @@ from flask import Flask, Response, abort, render_template, request, send_file, s
 from werkzeug.security import safe_join
 
 import og_image
+from learn import bp as learn_bp
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HOME_DIR = os.path.join(BASE_DIR, "home", "public")
@@ -16,6 +17,7 @@ UPLOAD_ID_RE = re.compile(r"^[A-Za-z0-9]{8}$")
 INLINE_EXTS = {"png", "jpg", "jpeg", "gif", "webp", "mp4", "webm", "mp3", "ogg", "wav", "pdf", "txt"}
 
 app = Flask(__name__)
+app.register_blueprint(learn_bp)   # /learn: the video course (see learn/__init__.py)
 
 
 def serve(root, path):

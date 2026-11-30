@@ -48,3 +48,33 @@ sudo systemctl daemon-reload
 sudo systemctl enable webserver
 sudo systemctl start webserver
 ```
+
+# /learn: the video course
+`learn/` is a Flask blueprint that serves the Progressive Learning course at
+https://anurag3301.dev/learn/. Videos, plan and page code come from the
+[progressive-learning](https://github.com/anurag3301/progressive-learning) checkout on the
+VPS (kept current by its nightly pipeline); this repo only serves them.
+
+| variable | default | meaning |
+|---|---|---|
+| `LEARN_ROOT` | `~/progressive-learning` | course checkout (videos in `<topic>/*.mp4`) |
+| `LEARN_WEB` | `$LEARN_ROOT/course/web` | page files |
+| `LEARN_DATA` | `~/.local/share/anurag3301-learn` | `key` file and `progress.json` |
+| `LEARN_KEY` | (unset) | key, instead of the `key` file |
+
+Watching needs no key. With the key (entered on the page, kept in an HttpOnly cookie)
+progress is stored on the server; without it the page keeps progress in localStorage.
+
+```sh
+# create the key once on the VPS (read it back with: cat ~/.local/share/anurag3301-learn/key)
+mkdir -p ~/.local/share/anurag3301-learn && umask 077 && \
+  python3 -c "import secrets; print(secrets.token_urlsafe(24))" > ~/.local/share/anurag3301-learn/key
+```
+
+Video streams hold a request open, so gunicorn runs threaded workers
+(`--worker-class gthread --workers 3 --threads 8`) in `webserver.service`.
+
+# Checks
+`.github/workflows/deploy.yml` runs on every push and pull request: compile all Python,
+`pytest` (tests/), and build both Zola sites with zola 0.22.1. The deploy job runs only
+on `master` and only after the checks pass. Locally: `pip install pytest && python -m pytest -q`.
