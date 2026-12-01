@@ -45,7 +45,7 @@ SKIP_DIRS = {"src", "temp", "plan", "course", "automation", ".git", ".claude", "
 ID_RE = re.compile(r"^[A-Za-z0-9_\-]+$")
 TOPIC_NAMES = {
     "cpp": "C++", "linux": "Linux systems programming", "arch": "Architecture & OS",
-    "rust": "Rust", "crypto": "Crypto & security", "tools": "Tooling & debugging",
+    "rust": "Rust", "crypto": "Crypto & security", "dsa": "Data structures & algorithms", "tools": "Tooling & debugging",
     "net": "Networking",
 }
 DAY_RE = re.compile(r"^\*\*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b[^*]*\*\*")
